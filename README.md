@@ -30,7 +30,17 @@ C#으로 배운 내용을 실제 프로젝트에 적용해 보기 위해 **요�
 
 ## 실행 방법
 
-(개발 후 작성 예정)
+### 요구 환경
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+
+### 실행
+
+```bash
+git clone https://github.com/vizmap55/attendance_manager.git
+cd attendance_manager
+dotnet run --project src/AttendanceManager
+```
 
 ## 실행 화면
 
