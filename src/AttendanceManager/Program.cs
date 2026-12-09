@@ -5,8 +5,12 @@ using AttendanceManager.Services;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 // 시작할 때 파일에서 데이터를 불러와 두 Service에 넘긴다 (설계 2.5, F-09)
-var storage = new JsonStorage("data.json");
+// 저장 위치는 기본값(사용자 데이터 폴더)을 쓰고, 실행할 때 경로를 주면 그 파일을 쓴다
+//   예: dotnet run --project src/AttendanceManager -- test-data.json
+string dataFilePath = args.Length > 0 ? args[0] : JsonStorage.DefaultFilePath;
+var storage = new JsonStorage(dataFilePath);
 AppData data = storage.Load();
+Console.WriteLine($"데이터 파일: {Path.GetFullPath(storage.FilePath)}");
 
 if (storage.BackupPath != null)
 {

@@ -15,12 +15,22 @@ public class JsonStorage
         Converters = { new JsonStringEnumConverter() }         // enum을 숫자 대신 "Present" 같은 이름으로 저장
     };
 
+    // 기본 저장 위치: 사용자 데이터 폴더 (예: C:\Users\이름\AppData\Local\AttendanceManager\data.json)
+    // 어디서 실행하든(터미널, Visual Studio, 콘솔, WinForms) 같은 파일을 쓰기 위해 한 곳으로 고정한다
+    public static string DefaultFilePath { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "AttendanceManager",
+        "data.json");
+
     private readonly string _filePath;
 
     public JsonStorage(string filePath)
     {
         _filePath = filePath;
     }
+
+    // 실제로 사용하는 저장 파일 경로
+    public string FilePath => _filePath;
 
     // 파일이 깨져 있어서 백업해 둔 경우, 그 백업 파일 경로. 문제가 없으면 null
     public string? BackupPath
@@ -61,6 +71,13 @@ public class JsonStorage
     // 데이터를 파일에 저장한다 (F-09, NF-01)
     public void Save(AppData data)
     {
+        // 저장할 폴더가 아직 없으면 만든다 (처음 실행할 때)
+        string? folder = Path.GetDirectoryName(Path.GetFullPath(_filePath));
+        if (folder != null)
+        {
+            Directory.CreateDirectory(folder);
+        }
+
         string json = JsonSerializer.Serialize(data, Options);
         File.WriteAllText(_filePath, json);
     }
