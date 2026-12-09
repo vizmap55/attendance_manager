@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/AttendanceManager.Core/AttendanceManager.Core.csproj" />
     <Project Path="src/AttendanceManager/AttendanceManager.csproj" />
   </Folder>
 </Solution>
