@@ -4,7 +4,9 @@ using AttendanceManager.Services;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 var students = new List<Student>();
+var records = new List<AttendanceRecord>();
 var studentService = new StudentService(students);
+var attendanceService = new AttendanceService(records);
 
 while (true)
 {
@@ -168,15 +170,61 @@ void RemoveStudent()
     }
 
     studentService.Remove(student.Id);
+    attendanceService.RemoveByStudent(student.Id);   // R-06: 출석 기록도 함께 삭제
 
-    // TODO (R-06): AttendanceService를 만든 뒤, 이 학생의 출석 기록도 함께 삭제하기
-
-    Console.WriteLine($"{student.Id}번 {student.Name} 학생을 삭제했습니다.");
+    Console.WriteLine($"{student.Id}번 {student.Name} 학생과 출석 기록을 삭제했습니다.");
 }
 
 void CheckAttendance()
 {
-    Console.WriteLine("[출석 체크] 준비 중입니다.");
+    Console.WriteLine("[출석 체크]");
+
+    // 1. 학생이 없으면 끝낸다
+    List<Student> allStudents = studentService.GetAll();
+
+    if (allStudents.Count == 0)
+    {
+        Console.WriteLine("등록된 학생이 없습니다.");
+        return;
+    }
+
+    // 2~3. 날짜를 입력받는다. 미래 날짜면 다시 입력받는다 (R-05)
+    DateOnly date;
+    while (true)
+    {
+        DateOnly? inputDate = ReadDate("날짜 입력 (yyyy-MM-dd, 엔터 = 오늘): ");
+        if (inputDate == null)
+        {
+            Console.WriteLine("취소했습니다.");
+            return;
+        }
+
+        if (attendanceService.CanCheckDate(inputDate.Value))
+        {
+            date = inputDate.Value;
+            break;
+        }
+
+        Console.WriteLine("미래 날짜는 출석 체크할 수 없습니다.");
+    }
+
+    // 4~5. 학생마다 출석 상태를 입력받아 기록한다. 같은 날짜의 기록이 있으면 수정된다 (R-03)
+    Console.WriteLine($"{date:yyyy-MM-dd} 출석 체크  (1)출석 (2)지각 (3)결석 (4)조퇴");
+
+    foreach (Student student in allStudents)
+    {
+        AttendanceStatus? status = ReadStatus($"{student.Id}번 {student.Name} > ");
+        if (status == null)
+        {
+            Console.WriteLine("출석 체크를 중단했습니다. 입력한 학생까지만 기록되었습니다.");
+            return;
+        }
+
+        attendanceService.Check(student.Id, date, status.Value);
+    }
+
+    // 6~7. 완료 메시지 (파일 저장은 10단계에서 추가)
+    Console.WriteLine("출석 체크가 완료되었습니다.");
 }
 
 void ShowAttendanceByDate()
@@ -224,5 +272,56 @@ int? ReadNumber(string prompt)
         }
 
         Console.WriteLine("숫자를 입력해 주세요.");
+    }
+}
+
+// 날짜를 yyyy-MM-dd 형식으로 입력받는다. Enter만 누르면 오늘 날짜. 형식이 틀리면 다시 묻는다 (NF-02)
+// 입력이 끝나 버리면(null) 취소로 본다
+DateOnly? ReadDate(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? text = Console.ReadLine();
+
+        if (text == null)
+        {
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        if (DateOnly.TryParseExact(text.Trim(), "yyyy-MM-dd", out DateOnly date))
+        {
+            return date;
+        }
+
+        Console.WriteLine("날짜 형식이 올바르지 않습니다. 예: 2026-12-09");
+    }
+}
+
+// 출석 상태를 1~4 숫자로 입력받는다. 범위를 벗어나면 다시 묻는다 (NF-02)
+// 입력이 끝나 버리면(null) 취소로 본다
+AttendanceStatus? ReadStatus(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? text = Console.ReadLine();
+
+        if (text == null)
+        {
+            return null;
+        }
+
+        if (int.TryParse(text, out int number) && Enum.IsDefined((AttendanceStatus)number))
+        {
+            return (AttendanceStatus)number;
+        }
+
+        Console.WriteLine("1~4 중에서 입력해 주세요.");
     }
 }
