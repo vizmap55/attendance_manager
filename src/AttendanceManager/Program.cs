@@ -1,12 +1,20 @@
-﻿using AttendanceManager.Models;
+﻿using AttendanceManager.Data;
+using AttendanceManager.Models;
 using AttendanceManager.Services;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-var students = new List<Student>();
-var records = new List<AttendanceRecord>();
-var studentService = new StudentService(students);
-var attendanceService = new AttendanceService(records);
+// 시작할 때 파일에서 데이터를 불러와 두 Service에 넘긴다 (설계 2.5, F-09)
+var storage = new JsonStorage("data.json");
+AppData data = storage.Load();
+
+if (storage.BackupPath != null)
+{
+    Console.WriteLine($"저장 파일이 손상되어 빈 데이터로 시작합니다. 기존 파일은 {storage.BackupPath}에 보관했습니다.");
+}
+
+var studentService = new StudentService(data.Students);
+var attendanceService = new AttendanceService(data.Records);
 
 while (true)
 {
@@ -81,6 +89,7 @@ void AddStudent()
         return;
     }
 
+    SaveData();
     Console.WriteLine($"{student.Id}번 {student.Name} 학생이 등록되었습니다.");
 }
 
@@ -138,6 +147,7 @@ void RenameStudent()
         return;
     }
 
+    SaveData();
     Console.WriteLine($"{student.Id}번 학생의 이름을 '{oldName}'에서 '{student.Name}'(으)로 수정했습니다.");
 }
 
@@ -171,6 +181,7 @@ void RemoveStudent()
 
     studentService.Remove(student.Id);
     attendanceService.RemoveByStudent(student.Id);   // R-06: 출석 기록도 함께 삭제
+    SaveData();
 
     Console.WriteLine($"{student.Id}번 {student.Name} 학생과 출석 기록을 삭제했습니다.");
 }
@@ -216,6 +227,7 @@ void CheckAttendance()
         AttendanceStatus? status = ReadStatus($"{student.Id}번 {student.Name} > ");
         if (status == null)
         {
+            SaveData();   // 중단해도 이미 입력한 학생의 기록은 저장한다
             Console.WriteLine("출석 체크를 중단했습니다. 입력한 학생까지만 기록되었습니다.");
             return;
         }
@@ -223,7 +235,8 @@ void CheckAttendance()
         attendanceService.Check(student.Id, date, status.Value);
     }
 
-    // 6~7. 완료 메시지 (파일 저장은 10단계에서 추가)
+    // 6~7. 저장하고 완료 메시지를 출력한다
+    SaveData();
     Console.WriteLine("출석 체크가 완료되었습니다.");
 }
 
@@ -333,6 +346,21 @@ void ShowStatistics()
             PadDisplay($"{summary.PresentCount}", 6) + PadDisplay($"{summary.LateCount}", 6) +
             PadDisplay($"{summary.AbsentCount}", 6) + PadDisplay($"{summary.EarlyLeaveCount}", 6) +
             rateText);
+    }
+}
+
+// ===== 저장 =====
+
+// 데이터를 파일에 저장한다. 실패해도 프로그램은 멈추지 않고 안내만 한다 (NF-01)
+void SaveData()
+{
+    try
+    {
+        storage.Save(data);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"저장하지 못했습니다: {ex.Message}");
     }
 }
 

@@ -488,3 +488,4 @@ $RECYCLE.BIN/
 
 # 프로그램 실행 중 생성되는 데이터 파일(실제 학생 정보)
 data.json
+data.json.bak
