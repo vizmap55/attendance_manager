@@ -4,21 +4,13 @@ namespace AttendanceManager.WinForms;
 
 static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
 
-        // 콘솔 버전과 같은 파일(사용자 데이터 폴더의 data.json)을 쓴다
         string dataFilePath = JsonStorage.DefaultFilePath;
 
-        // 같은 파일을 쓰는 프로그램(콘솔 버전 포함)이 이미 켜져 있으면 실행하지 않는다.
-        // 둘 다 켜져 있으면 나중에 저장한 쪽이 다른 쪽의 변경 내용을 덮어쓰기 때문이다.
         using DataFileLock? fileLock = DataFileLock.TryAcquire(dataFilePath);
         if (fileLock == null)
         {

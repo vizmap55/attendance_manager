@@ -34,7 +34,6 @@ dotnet run --project src/AttendanceManager
 
 ## 실행 화면
 
-> 이름은 모두 가상의 이름입니다.
 
 <!-- 스크린샷을 docs/images 폴더에 저장한 뒤, 이 줄과 사진 세 줄 아래의 닫는 줄을 지우면 사진이 나타납니다.
 ![학생 관리](docs/images/winforms-students.png)

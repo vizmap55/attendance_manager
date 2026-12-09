@@ -4,13 +4,8 @@ using AttendanceManager.Services;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-// 시작할 때 파일에서 데이터를 불러와 두 Service에 넘긴다 (설계 2.5, F-09)
-// 저장 위치는 기본값(사용자 데이터 폴더)을 쓰고, 실행할 때 경로를 주면 그 파일을 쓴다
-//   예: dotnet run --project src/AttendanceManager -- test-data.json
 string dataFilePath = args.Length > 0 ? args[0] : JsonStorage.DefaultFilePath;
 
-// 같은 파일을 쓰는 프로그램(WinForms 버전 포함)이 이미 켜져 있으면 실행하지 않는다.
-// 둘 다 켜져 있으면 나중에 저장한 쪽이 다른 쪽의 변경 내용을 덮어쓰기 때문이다.
 using DataFileLock? fileLock = DataFileLock.TryAcquire(dataFilePath);
 if (fileLock == null)
 {
@@ -195,7 +190,7 @@ void RemoveStudent()
     }
 
     studentService.Remove(student.Id);
-    attendanceService.RemoveByStudent(student.Id);   // R-06: 출석 기록도 함께 삭제
+    attendanceService.RemoveByStudent(student.Id);
     SaveData();
 
     Console.WriteLine($"{student.Id}번 {student.Name} 학생과 출석 기록을 삭제했습니다.");
@@ -205,7 +200,6 @@ void CheckAttendance()
 {
     Console.WriteLine("[출석 체크]");
 
-    // 1. 학생이 없으면 끝낸다
     List<Student> allStudents = studentService.GetAll();
 
     if (allStudents.Count == 0)
@@ -214,7 +208,6 @@ void CheckAttendance()
         return;
     }
 
-    // 2~3. 날짜를 입력받는다. 미래 날짜면 다시 입력받는다 (R-05)
     DateOnly date;
     while (true)
     {
@@ -234,7 +227,6 @@ void CheckAttendance()
         Console.WriteLine("미래 날짜는 출석 체크할 수 없습니다.");
     }
 
-    // 4~5. 학생마다 출석 상태를 입력받아 기록한다. 같은 날짜의 기록이 있으면 수정된다 (R-03)
     Console.WriteLine($"{date:yyyy-MM-dd} 출석 체크  (1)출석 (2)지각 (3)결석 (4)조퇴");
 
     foreach (Student student in allStudents)
@@ -242,7 +234,7 @@ void CheckAttendance()
         AttendanceStatus? status = ReadStatus($"{student.Id}번 {student.Name} > ");
         if (status == null)
         {
-            SaveData();   // 중단해도 이미 입력한 학생의 기록은 저장한다
+            SaveData();
             Console.WriteLine("출석 체크를 중단했습니다. 입력한 학생까지만 기록되었습니다.");
             return;
         }
@@ -250,7 +242,6 @@ void CheckAttendance()
         attendanceService.Check(student.Id, date, status.Value);
     }
 
-    // 6~7. 저장하고 완료 메시지를 출력한다
     SaveData();
     Console.WriteLine("출석 체크가 완료되었습니다.");
 }
@@ -349,7 +340,6 @@ void ShowStatistics()
     {
         AttendanceSummary summary = attendanceService.GetSummary(student.Id);
 
-        // R-07: 기록이 없으면 0%가 아니라 "기록 없음"
         string rateText = "기록 없음";
         if (summary.Rate != null)
         {
@@ -364,9 +354,6 @@ void ShowStatistics()
     }
 }
 
-// ===== 저장 =====
-
-// 데이터를 파일에 저장한다. 실패해도 프로그램은 멈추지 않고 안내만 한다 (NF-01)
 void SaveData()
 {
     try
@@ -379,9 +366,6 @@ void SaveData()
     }
 }
 
-// ===== 입력/출력 도우미 =====
-
-// 학생 목록을 "1번 김민준" 모양으로 출력한다
 void PrintStudents(List<Student> list)
 {
     foreach (Student student in list)
@@ -390,7 +374,6 @@ void PrintStudents(List<Student> list)
     }
 }
 
-// 출석 상태를 화면에 보여줄 한글로 바꾼다 (설계 2.5)
 string ToKorean(AttendanceStatus status)
 {
     return status switch
@@ -403,8 +386,6 @@ string ToKorean(AttendanceStatus status)
     };
 }
 
-// 표의 칸을 맞추기 위해 글자 뒤에 공백을 채운다.
-// 콘솔에서 한글은 영어·숫자보다 2배 넓게 보이므로 한글 한 글자를 2칸으로 센다.
 string PadDisplay(string text, int width)
 {
     int displayWidth = 0;
@@ -417,7 +398,6 @@ string PadDisplay(string text, int width)
     return text + new string(' ', spaces);
 }
 
-// 숫자를 입력받는다. 숫자가 아니면 다시 묻고, Enter만 누르면 취소(null)한다 (NF-02)
 int? ReadNumber(string prompt)
 {
     while (true)
@@ -439,8 +419,6 @@ int? ReadNumber(string prompt)
     }
 }
 
-// 날짜를 yyyy-MM-dd 형식으로 입력받는다. Enter만 누르면 오늘 날짜. 형식이 틀리면 다시 묻는다 (NF-02)
-// 입력이 끝나 버리면(null) 취소로 본다
 DateOnly? ReadDate(string prompt)
 {
     while (true)
@@ -467,8 +445,6 @@ DateOnly? ReadDate(string prompt)
     }
 }
 
-// 출석 상태를 1~4 숫자로 입력받는다. 범위를 벗어나면 다시 묻는다 (NF-02)
-// 입력이 끝나 버리면(null) 취소로 본다
 AttendanceStatus? ReadStatus(string prompt)
 {
     while (true)

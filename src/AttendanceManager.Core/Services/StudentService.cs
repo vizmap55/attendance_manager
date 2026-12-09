@@ -34,20 +34,17 @@ public class StudentService
 
         return student;
     }
-
-    // 번호순 학생 목록 (F-02)
+    
     public List<Student> GetAll()
     {
         return _students.OrderBy(s => s.Id).ToList();
     }
 
-    // 번호로 학생 찾기. 없으면 null
     public Student? FindById(int id)
     {
         return _students.FirstOrDefault(s => s.Id == id);
     }
 
-    // 이름 수정 (F-03, R-08). 빈 이름이거나 없는 번호면 false
     public bool Rename(int id, string newName)
     {
         if (string.IsNullOrWhiteSpace(newName))
@@ -65,7 +62,6 @@ public class StudentService
         return true;
     }
 
-    // 학생 삭제 (F-04). 없는 번호면 false
     public bool Remove(int id)
     {
         Student? student = FindById(id);

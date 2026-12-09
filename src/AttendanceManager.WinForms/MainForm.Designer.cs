@@ -2,15 +2,8 @@ namespace AttendanceManager.WinForms;
 
 partial class MainForm
 {
-    /// <summary>
-    ///  Required designer variable.
-    /// </summary>
     private System.ComponentModel.IContainer components = null;
 
-    /// <summary>
-    ///  Clean up any resources being used.
-    /// </summary>
-    /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing && (components != null))
@@ -22,10 +15,6 @@ partial class MainForm
 
     #region Windows Form Designer generated code
 
-    /// <summary>
-    ///  Required method for Designer support - do not modify
-    ///  the contents of this method with the code editor.
-    /// </summary>
     private void InitializeComponent()
     {
         DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
@@ -86,9 +75,6 @@ partial class MainForm
         tabStats.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvStats).BeginInit();
         SuspendLayout();
-        //
-        // tabMain
-        //
         tabMain.Controls.Add(tabStudents);
         tabMain.Controls.Add(tabCheck);
         tabMain.Controls.Add(tabLookup);
@@ -99,9 +85,6 @@ partial class MainForm
         tabMain.Size = new Size(796, 496);
         tabMain.TabIndex = 0;
         tabMain.SelectedIndexChanged += tabMain_SelectedIndexChanged;
-        //
-        // tabStudents
-        //
         tabStudents.Controls.Add(lblStudentHelp);
         tabStudents.Controls.Add(btnRemove);
         tabStudents.Controls.Add(btnRename);
@@ -116,18 +99,12 @@ partial class MainForm
         tabStudents.TabIndex = 0;
         tabStudents.Text = "학생 관리";
         tabStudents.UseVisualStyleBackColor = true;
-        //
-        // lblStudentHelp
-        //
         lblStudentHelp.ForeColor = SystemColors.GrayText;
         lblStudentHelp.Location = new Point(460, 140);
         lblStudentHelp.Name = "lblStudentHelp";
         lblStudentHelp.Size = new Size(310, 120);
         lblStudentHelp.TabIndex = 6;
         lblStudentHelp.Text = "• 등록: 이름 입력 → [등록]\r\n• 수정: 학생 선택 → 새 이름 입력 → [이름 수정]\r\n• 삭제: 학생 선택 → [삭제]\r\n   (출석 기록도 함께 삭제됩니다)";
-        //
-        // btnRemove
-        //
         btnRemove.Location = new Point(664, 86);
         btnRemove.Name = "btnRemove";
         btnRemove.Size = new Size(96, 34);
@@ -135,9 +112,6 @@ partial class MainForm
         btnRemove.Text = "삭제";
         btnRemove.UseVisualStyleBackColor = true;
         btnRemove.Click += btnRemove_Click;
-        //
-        // btnRename
-        //
         btnRename.Location = new Point(562, 86);
         btnRename.Name = "btnRename";
         btnRename.Size = new Size(96, 34);
@@ -145,9 +119,6 @@ partial class MainForm
         btnRename.Text = "이름 수정";
         btnRename.UseVisualStyleBackColor = true;
         btnRename.Click += btnRename_Click;
-        //
-        // btnAdd
-        //
         btnAdd.Location = new Point(460, 86);
         btnAdd.Name = "btnAdd";
         btnAdd.Size = new Size(96, 34);
@@ -155,25 +126,16 @@ partial class MainForm
         btnAdd.Text = "등록";
         btnAdd.UseVisualStyleBackColor = true;
         btnAdd.Click += btnAdd_Click;
-        //
-        // txtName
-        //
         txtName.Location = new Point(460, 46);
         txtName.Name = "txtName";
         txtName.Size = new Size(300, 25);
         txtName.TabIndex = 2;
-        //
-        // lblName
-        //
         lblName.AutoSize = true;
         lblName.Location = new Point(460, 20);
         lblName.Name = "lblName";
         lblName.Size = new Size(37, 19);
         lblName.TabIndex = 1;
         lblName.Text = "이름";
-        //
-        // dgvStudents
-        //
         dgvStudents.AllowUserToAddRows = false;
         dgvStudents.AllowUserToDeleteRows = false;
         dgvStudents.AllowUserToResizeRows = false;
@@ -189,23 +151,14 @@ partial class MainForm
         dgvStudents.Size = new Size(420, 430);
         dgvStudents.TabIndex = 0;
         dgvStudents.CellClick += dgvStudents_CellClick;
-        //
-        // colStudentId
-        //
         colStudentId.HeaderText = "번호";
         colStudentId.Name = "colStudentId";
         colStudentId.ReadOnly = true;
         colStudentId.Width = 80;
-        //
-        // colStudentName
-        //
         colStudentName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         colStudentName.HeaderText = "이름";
         colStudentName.Name = "colStudentName";
         colStudentName.ReadOnly = true;
-        //
-        // tabCheck
-        //
         tabCheck.Controls.Add(dgvCheck);
         tabCheck.Controls.Add(lblCheckHelp);
         tabCheck.Controls.Add(btnSaveAttendance);
@@ -219,9 +172,6 @@ partial class MainForm
         tabCheck.TabIndex = 1;
         tabCheck.Text = "출석 체크";
         tabCheck.UseVisualStyleBackColor = true;
-        //
-        // dgvCheck
-        //
         dgvCheck.AllowUserToAddRows = false;
         dgvCheck.AllowUserToDeleteRows = false;
         dgvCheck.AllowUserToResizeRows = false;
@@ -235,30 +185,18 @@ partial class MainForm
         dgvCheck.RowHeadersVisible = false;
         dgvCheck.Size = new Size(750, 386);
         dgvCheck.TabIndex = 5;
-        //
-        // colCheckId
-        //
         colCheckId.HeaderText = "번호";
         colCheckId.Name = "colCheckId";
         colCheckId.ReadOnly = true;
         colCheckId.Width = 80;
-        //
-        // colCheckName
-        //
         colCheckName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         colCheckName.HeaderText = "이름";
         colCheckName.Name = "colCheckName";
         colCheckName.ReadOnly = true;
-        //
-        // colCheckStatus
-        //
         colCheckStatus.HeaderText = "상태";
         colCheckStatus.Items.AddRange(new object[] { "", "출석", "지각", "결석", "조퇴" });
         colCheckStatus.Name = "colCheckStatus";
         colCheckStatus.Width = 150;
-        //
-        // lblCheckHelp
-        //
         lblCheckHelp.AutoSize = true;
         lblCheckHelp.ForeColor = SystemColors.GrayText;
         lblCheckHelp.Location = new Point(480, 21);
@@ -266,9 +204,6 @@ partial class MainForm
         lblCheckHelp.Size = new Size(254, 19);
         lblCheckHelp.TabIndex = 4;
         lblCheckHelp.Text = "상태를 비워 둔 학생은 저장되지 않습니다.";
-        //
-        // btnSaveAttendance
-        //
         btnSaveAttendance.Location = new Point(352, 14);
         btnSaveAttendance.Name = "btnSaveAttendance";
         btnSaveAttendance.Size = new Size(110, 34);
@@ -276,9 +211,6 @@ partial class MainForm
         btnSaveAttendance.Text = "저장";
         btnSaveAttendance.UseVisualStyleBackColor = true;
         btnSaveAttendance.Click += btnSaveAttendance_Click;
-        //
-        // btnAllPresent
-        //
         btnAllPresent.Location = new Point(236, 14);
         btnAllPresent.Name = "btnAllPresent";
         btnAllPresent.Size = new Size(110, 34);
@@ -286,9 +218,6 @@ partial class MainForm
         btnAllPresent.Text = "모두 출석";
         btnAllPresent.UseVisualStyleBackColor = true;
         btnAllPresent.Click += btnAllPresent_Click;
-        //
-        // dtpCheckDate
-        //
         dtpCheckDate.CustomFormat = "yyyy-MM-dd";
         dtpCheckDate.Format = DateTimePickerFormat.Custom;
         dtpCheckDate.Location = new Point(70, 18);
@@ -296,18 +225,12 @@ partial class MainForm
         dtpCheckDate.Size = new Size(140, 25);
         dtpCheckDate.TabIndex = 1;
         dtpCheckDate.ValueChanged += dtpCheckDate_ValueChanged;
-        //
-        // lblCheckDate
-        //
         lblCheckDate.AutoSize = true;
         lblCheckDate.Location = new Point(16, 21);
         lblCheckDate.Name = "lblCheckDate";
         lblCheckDate.Size = new Size(37, 19);
         lblCheckDate.TabIndex = 0;
         lblCheckDate.Text = "날짜";
-        //
-        // tabLookup
-        //
         tabLookup.Controls.Add(grpByStudent);
         tabLookup.Controls.Add(grpByDate);
         tabLookup.Location = new Point(4, 28);
@@ -317,9 +240,6 @@ partial class MainForm
         tabLookup.TabIndex = 2;
         tabLookup.Text = "출석 조회";
         tabLookup.UseVisualStyleBackColor = true;
-        //
-        // grpByStudent
-        //
         grpByStudent.Controls.Add(dgvByStudent);
         grpByStudent.Controls.Add(cboStudent);
         grpByStudent.Location = new Point(400, 10);
@@ -328,9 +248,6 @@ partial class MainForm
         grpByStudent.TabIndex = 1;
         grpByStudent.TabStop = false;
         grpByStudent.Text = "학생별 조회";
-        //
-        // dgvByStudent
-        //
         dgvByStudent.AllowUserToAddRows = false;
         dgvByStudent.AllowUserToDeleteRows = false;
         dgvByStudent.AllowUserToResizeRows = false;
@@ -345,22 +262,13 @@ partial class MainForm
         dgvByStudent.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         dgvByStudent.Size = new Size(338, 356);
         dgvByStudent.TabIndex = 1;
-        //
-        // colRecordDate
-        //
         colRecordDate.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         colRecordDate.HeaderText = "날짜";
         colRecordDate.Name = "colRecordDate";
         colRecordDate.ReadOnly = true;
-        //
-        // colRecordStatus
-        //
         colRecordStatus.HeaderText = "상태";
         colRecordStatus.Name = "colRecordStatus";
         colRecordStatus.ReadOnly = true;
-        //
-        // cboStudent
-        //
         cboStudent.DropDownStyle = ComboBoxStyle.DropDownList;
         cboStudent.FormattingEnabled = true;
         cboStudent.Location = new Point(16, 30);
@@ -368,9 +276,6 @@ partial class MainForm
         cboStudent.Size = new Size(220, 25);
         cboStudent.TabIndex = 0;
         cboStudent.SelectedIndexChanged += cboStudent_SelectedIndexChanged;
-        //
-        // grpByDate
-        //
         grpByDate.Controls.Add(dgvByDate);
         grpByDate.Controls.Add(dtpLookupDate);
         grpByDate.Location = new Point(16, 10);
@@ -379,9 +284,6 @@ partial class MainForm
         grpByDate.TabIndex = 0;
         grpByDate.TabStop = false;
         grpByDate.Text = "날짜별 조회";
-        //
-        // dgvByDate
-        //
         dgvByDate.AllowUserToAddRows = false;
         dgvByDate.AllowUserToDeleteRows = false;
         dgvByDate.AllowUserToResizeRows = false;
@@ -396,30 +298,18 @@ partial class MainForm
         dgvByDate.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         dgvByDate.Size = new Size(338, 356);
         dgvByDate.TabIndex = 1;
-        //
-        // colDateId
-        //
         colDateId.HeaderText = "번호";
         colDateId.Name = "colDateId";
         colDateId.ReadOnly = true;
         colDateId.Width = 70;
-        //
-        // colDateName
-        //
         colDateName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         colDateName.HeaderText = "이름";
         colDateName.Name = "colDateName";
         colDateName.ReadOnly = true;
-        //
-        // colDateStatus
-        //
         colDateStatus.HeaderText = "상태";
         colDateStatus.Name = "colDateStatus";
         colDateStatus.ReadOnly = true;
         colDateStatus.Width = 80;
-        //
-        // dtpLookupDate
-        //
         dtpLookupDate.CustomFormat = "yyyy-MM-dd";
         dtpLookupDate.Format = DateTimePickerFormat.Custom;
         dtpLookupDate.Location = new Point(16, 30);
@@ -427,9 +317,6 @@ partial class MainForm
         dtpLookupDate.Size = new Size(140, 25);
         dtpLookupDate.TabIndex = 0;
         dtpLookupDate.ValueChanged += dtpLookupDate_ValueChanged;
-        //
-        // tabStats
-        //
         tabStats.Controls.Add(dgvStats);
         tabStats.Controls.Add(lblStatsHelp);
         tabStats.Location = new Point(4, 28);
@@ -439,9 +326,6 @@ partial class MainForm
         tabStats.TabIndex = 3;
         tabStats.Text = "출석 통계";
         tabStats.UseVisualStyleBackColor = true;
-        //
-        // dgvStats
-        //
         dgvStats.AllowUserToAddRows = false;
         dgvStats.AllowUserToDeleteRows = false;
         dgvStats.AllowUserToResizeRows = false;
@@ -456,51 +340,30 @@ partial class MainForm
         dgvStats.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         dgvStats.Size = new Size(750, 400);
         dgvStats.TabIndex = 1;
-        //
-        // colStatsId
-        //
         colStatsId.HeaderText = "번호";
         colStatsId.Name = "colStatsId";
         colStatsId.ReadOnly = true;
         colStatsId.Width = 70;
-        //
-        // colStatsName
-        //
         colStatsName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
         colStatsName.HeaderText = "이름";
         colStatsName.Name = "colStatsName";
         colStatsName.ReadOnly = true;
-        //
-        // colStatsPresent
-        //
         colStatsPresent.HeaderText = "출석";
         colStatsPresent.Name = "colStatsPresent";
         colStatsPresent.ReadOnly = true;
         colStatsPresent.Width = 70;
-        //
-        // colStatsLate
-        //
         colStatsLate.HeaderText = "지각";
         colStatsLate.Name = "colStatsLate";
         colStatsLate.ReadOnly = true;
         colStatsLate.Width = 70;
-        //
-        // colStatsAbsent
-        //
         colStatsAbsent.HeaderText = "결석";
         colStatsAbsent.Name = "colStatsAbsent";
         colStatsAbsent.ReadOnly = true;
         colStatsAbsent.Width = 70;
-        //
-        // colStatsEarlyLeave
-        //
         colStatsEarlyLeave.HeaderText = "조퇴";
         colStatsEarlyLeave.Name = "colStatsEarlyLeave";
         colStatsEarlyLeave.ReadOnly = true;
         colStatsEarlyLeave.Width = 70;
-        //
-        // colStatsRate
-        //
         dataGridViewCellStyle1.Format = "F1";
         dataGridViewCellStyle1.NullValue = "기록 없음";
         colStatsRate.DefaultCellStyle = dataGridViewCellStyle1;
@@ -508,9 +371,6 @@ partial class MainForm
         colStatsRate.Name = "colStatsRate";
         colStatsRate.ReadOnly = true;
         colStatsRate.Width = 110;
-        //
-        // lblStatsHelp
-        //
         lblStatsHelp.AutoSize = true;
         lblStatsHelp.ForeColor = SystemColors.GrayText;
         lblStatsHelp.Location = new Point(16, 16);
@@ -518,18 +378,12 @@ partial class MainForm
         lblStatsHelp.Size = new Size(520, 19);
         lblStatsHelp.TabIndex = 0;
         lblStatsHelp.Text = "출석률 = (출석 + 지각 + 조퇴) ÷ 체크한 날 수 × 100   (체크하지 않은 날은 세지 않습니다)";
-        //
-        // lblMessage
-        //
         lblMessage.BorderStyle = BorderStyle.FixedSingle;
         lblMessage.Location = new Point(12, 518);
         lblMessage.Name = "lblMessage";
         lblMessage.Size = new Size(796, 30);
         lblMessage.TabIndex = 1;
         lblMessage.TextAlign = ContentAlignment.MiddleLeft;
-        //
-        // MainForm
-        //
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(820, 560);

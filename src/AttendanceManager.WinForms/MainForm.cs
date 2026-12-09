@@ -5,9 +5,6 @@ using AttendanceManager.Services;
 
 namespace AttendanceManager.WinForms;
 
-// 학생 출석 관리 화면 (v2.0)
-// 화면 배치는 MainForm.Designer.cs에, 버튼을 눌렀을 때 하는 일은 이 파일에 있다.
-// 콘솔 버전과 같은 Core(Services, Data)를 쓰고, 이 파일은 "화면"만 담당한다.
 public partial class MainForm : Form
 {
     private readonly JsonStorage _storage;
@@ -19,13 +16,11 @@ public partial class MainForm : Form
     {
         InitializeComponent();
 
-        // 시작할 때 파일에서 데이터를 불러와 두 Service에 넘긴다 (F-09)
         _storage = new JsonStorage(dataFilePath);
         _data = _storage.Load();
         _studentService = new StudentService(_data.Students);
         _attendanceService = new AttendanceService(_data.Records);
 
-        // 미래 날짜는 아예 고를 수 없게 막는다 (R-05)
         dtpCheckDate.MaxDate = DateTime.Today;
         dtpLookupDate.MaxDate = DateTime.Today;
         dtpCheckDate.Value = DateTime.Today;
@@ -45,12 +40,10 @@ public partial class MainForm : Form
         }
     }
 
-    // 창이 처음 화면에 나타난 뒤에 실행된다
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
 
-        // 창이 뜰 때 표가 첫 줄을 저절로 선택하는데, 처음에는 아무도 선택하지 않은 상태로 둔다
         dgvStudents.ClearSelection();
 
         if (_storage.BackupPath != null)
@@ -61,7 +54,6 @@ public partial class MainForm : Form
         }
     }
 
-    // 탭을 바꿀 때마다 조회/통계를 최신 데이터로 다시 그린다
     private void tabMain_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (tabMain.SelectedTab == tabLookup)
@@ -75,11 +67,8 @@ public partial class MainForm : Form
         }
     }
 
-    // ===== 학생 관리 탭 (F-01 ~ F-04) =====
-
     private void btnAdd_Click(object? sender, EventArgs e)
     {
-        // 입력 형식 검사는 화면이 한다
         if (string.IsNullOrWhiteSpace(txtName.Text))
         {
             ShowMessage("이름을 입력해 주세요.");
@@ -141,7 +130,6 @@ public partial class MainForm : Form
             return;
         }
 
-        // 출석 기록까지 지워지므로 한 번 더 물어본다 (R-06)
         DialogResult answer = MessageBox.Show(this,
             $"{student.Id}번 {student.Name} 학생을 삭제할까요?\n이 학생의 출석 기록도 함께 삭제됩니다.",
             "삭제 확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
@@ -158,7 +146,7 @@ public partial class MainForm : Form
     private void RemoveStudent(Student student)
     {
         _studentService.Remove(student.Id);
-        _attendanceService.RemoveByStudent(student.Id);   // R-06: 출석 기록도 함께 삭제
+        _attendanceService.RemoveByStudent(student.Id);
 
         RefreshStudentViews();
         if (SaveData())
@@ -167,12 +155,11 @@ public partial class MainForm : Form
         }
     }
 
-    // 목록에서 학생을 클릭하면 이름 칸에 그 이름을 넣어 준다 (이름 수정을 쉽게 하려고)
     private void dgvStudents_CellClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0)
         {
-            return;   // 머리글(번호, 이름)을 클릭한 경우
+            return;
         }
 
         object? value = dgvStudents.Rows[e.RowIndex].Cells[colStudentId.Index].Value;
@@ -212,13 +199,11 @@ public partial class MainForm : Form
 
         KeepSortOrder(dgvStudents);
 
-        // 새로 그린 뒤에는 아무도 선택되지 않은 상태로 시작한다
         dgvStudents.CurrentCell = null;
         dgvStudents.ClearSelection();
         txtName.Clear();
     }
 
-    // 학생이 바뀌면 학생 이름이 보이는 곳을 모두 다시 그린다
     private void RefreshStudentViews()
     {
         LoadStudentGrid();
@@ -226,14 +211,11 @@ public partial class MainForm : Form
         LoadStudentCombo();
     }
 
-    // ===== 출석 체크 탭 (F-05) =====
-
     private void dtpCheckDate_ValueChanged(object? sender, EventArgs e)
     {
         LoadCheckGrid();
     }
 
-    // 날짜를 고르면 학생 목록을 보여 주고, 이미 체크한 상태가 있으면 미리 채운다 (R-03)
     private void LoadCheckGrid()
     {
         dgvCheck.EndEdit();
@@ -272,7 +254,7 @@ public partial class MainForm : Form
 
     private void btnSaveAttendance_Click(object? sender, EventArgs e)
     {
-        dgvCheck.EndEdit();   // 아직 고르는 중인 칸이 있으면 먼저 확정한다
+        dgvCheck.EndEdit();
 
         if (dgvCheck.Rows.Count == 0)
         {
@@ -293,7 +275,6 @@ public partial class MainForm : Form
             AttendanceStatus? status = FromKorean(row.Cells[colCheckStatus.Index].Value as string);
             object? idValue = row.Cells[colCheckId.Index].Value;
 
-            // 상태를 비워 둔 학생은 건너뛴다 (R-04: 체크하지 않은 날은 세지 않음)
             if (status == null || idValue is not int studentId)
             {
                 continue;
@@ -317,8 +298,6 @@ public partial class MainForm : Form
             ShowMessage($"{date:yyyy-MM-dd} {savedCount}명의 출석을 저장했습니다.");
         }
     }
-
-    // ===== 출석 조회 탭 (F-06, F-07) =====
 
     private void dtpLookupDate_ValueChanged(object? sender, EventArgs e)
     {
@@ -344,7 +323,6 @@ public partial class MainForm : Form
         KeepSortOrder(dgvByDate);
     }
 
-    // 학생 선택 상자를 다시 채운다. 고르고 있던 학생이 남아 있으면 그대로 둔다
     private void LoadStudentCombo()
     {
         int? selectedId = (cboStudent.SelectedItem as StudentItem)?.Id;
@@ -390,8 +368,6 @@ public partial class MainForm : Form
         KeepSortOrder(dgvByStudent);
     }
 
-    // ===== 출석 통계 탭 (F-08) =====
-
     private void LoadStatsGrid()
     {
         dgvStats.Rows.Clear();
@@ -400,8 +376,6 @@ public partial class MainForm : Form
         {
             AttendanceSummary summary = _attendanceService.GetSummary(student.Id);
 
-            // 출석률은 글자("66.7%")가 아니라 숫자로 넣는다. 그래야 머리글을 눌러 정렬할 때 숫자 순서로 정렬된다.
-            // 표시 모양은 Designer에서 정한다: 소수 첫째 자리(F1), 값이 없으면(null) "기록 없음" (R-07)
             int rowIndex = dgvStats.Rows.Add(
                 student.Id, student.Name,
                 summary.PresentCount, summary.LateCount, summary.AbsentCount, summary.EarlyLeaveCount);
@@ -411,9 +385,6 @@ public partial class MainForm : Form
         KeepSortOrder(dgvStats);
     }
 
-    // ===== 저장 / 도우미 =====
-
-    // 데이터를 파일에 저장한다. 실패해도 프로그램은 멈추지 않고 안내만 한다 (NF-01)
     private bool SaveData()
     {
         try
@@ -428,14 +399,11 @@ public partial class MainForm : Form
         }
     }
 
-    // 창 아래쪽 안내 줄에 메시지를 보여 준다
     private void ShowMessage(string message)
     {
         lblMessage.Text = message;
     }
 
-    // 사용자가 머리글을 눌러 정렬해 두었다면, 표를 다시 채운 뒤에도 같은 기준으로 다시 정렬한다.
-    // (그러지 않으면 머리글에는 "이름순" 표시가 남아 있는데 실제 줄은 번호순이 된다)
     private static void KeepSortOrder(DataGridView grid)
     {
         if (grid.SortedColumn == null)
@@ -449,7 +417,6 @@ public partial class MainForm : Form
         grid.Sort(grid.SortedColumn, direction);
     }
 
-    // 출석 상태 → 화면에 보여 줄 한글
     private static string ToKorean(AttendanceStatus status)
     {
         return status switch
@@ -462,7 +429,6 @@ public partial class MainForm : Form
         };
     }
 
-    // 화면에서 고른 한글 → 출석 상태. 비어 있으면 null
     private static AttendanceStatus? FromKorean(string? text)
     {
         return text switch
@@ -475,7 +441,6 @@ public partial class MainForm : Form
         };
     }
 
-    // 학생 선택 상자에 넣을 항목. 이름이 같은 학생이 있을 수 있어서(R-02) 번호도 함께 보여 준다
     private sealed record StudentItem(int Id, string Name)
     {
         public override string ToString()
