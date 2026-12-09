@@ -230,4 +230,4 @@ attendance_manager/
 
 ### 향후 계획
 
-[요구사항 정의서의 향후 확장 계획](docs/requirements.md#7-향후-확장-계획)을 참고해 주세요. (SQLite, xUnit 단위 테스트, CSV 내보내기 등)
+[요구사항 정의서의 향후 확장 계획](docs/requirements.md#6-향후-확장-계획)을 참고해 주세요. (SQLite, xUnit 단위 테스트, CSV 내보내기 등)
