@@ -1,6 +1,6 @@
 # 설계 문서
 
-> 문서 버전: v1.0 (2026-12-08)
+> 문서 버전: v1.1 (2026-12-09) — 구현 결과 반영 (손상된 저장 파일 백업, 입력 도우미 함수, 학생별 조회 화면)
 > 관련 문서: [요구사항 정의서](requirements.md)
 
 ## 1. 전체 구조
@@ -147,8 +147,16 @@ src/AttendanceManager/
 
 | 메서드 | 반환 타입 | 설명 | 관련 |
 |---|---|---|---|
-| `Load()` | `AppData` | 파일에서 불러오기. 파일이 없거나 내용이 깨졌으면 빈 `AppData` 반환 | F-09, NF-01, NF-02 |
+| `Load()` | `AppData` | 파일에서 불러오기. 파일이 없으면 빈 `AppData` 반환. 내용이 깨졌으면 `data.json.bak`으로 백업한 뒤 빈 `AppData` 반환 | F-09, NF-01, NF-02 |
 | `Save(AppData data)` | `void` | 파일에 저장 | F-09, NF-01 |
+
+| 속성 | 타입 | 설명 |
+|---|---|---|
+| `BackupPath` | `string?` | 마지막 `Load()`에서 깨진 파일을 백업했다면 그 경로. 문제가 없으면 `null` |
+
+**설계 이유**
+- 깨진 파일을 그냥 빈 데이터로 덮어쓰면 기존 기록을 되살릴 방법이 없다. 그래서 덮어쓰기 전에 백업해 둔다.
+- Data는 `Console`을 쓰지 않으므로(1.3), 백업 사실은 `BackupPath`로 알려주고 안내 메시지는 Program.cs가 출력한다.
 
 ### 2.5 Program.cs
 
@@ -159,6 +167,20 @@ src/AttendanceManager/
 - 데이터를 바꾸는 작업이 끝나면 `JsonStorage.Save()`를 호출한다.
 - 출석 상태(`AttendanceStatus`)를 화면에 표시할 때 한글(출석, 지각, 결석, 조퇴)로 바꿔 출력한다.
 - 한글이 깨지지 않도록 콘솔 출력 인코딩을 UTF-8로 설정한다. (NF-03)
+
+반복되는 입력·출력은 도우미 함수로 모아서, 같은 규칙이 모든 메뉴에서 똑같이 지켜지게 한다.
+
+| 함수 | 하는 일 | 관련 |
+|---|---|---|
+| `ReadNumber(prompt)` | 숫자 입력. 숫자가 아니면 다시 묻고, Enter만 누르면 취소(`null`) | NF-02 |
+| `ReadDate(prompt)` | `yyyy-MM-dd` 날짜 입력. Enter만 누르면 오늘, 형식이 틀리면 다시 묻기 | NF-02 |
+| `ReadStatus(prompt)` | 출석 상태 1~4 입력. 범위를 벗어나면 다시 묻기 | NF-02, R-09 |
+| `PrintStudents(list)` | 학생 목록을 `1번 김민준` 모양으로 출력 | |
+| `ToKorean(status)` | 출석 상태를 한글로 변환 | |
+| `PadDisplay(text, width)` | 표의 칸 맞추기. 콘솔에서 2칸을 차지하는 한글은 2칸으로 계산 | NF-03 |
+| `SaveData()` | `JsonStorage.Save()` 호출. 실패하면 멈추지 않고 안내만 출력 | NF-01 |
+
+- 입력 중에 입력 자체가 끝나 버리면(`Console.ReadLine()`이 `null`) 취소로 처리해 무한 반복을 막는다.
 
 ## 3. 클래스 다이어그램
 
@@ -211,6 +233,7 @@ classDiagram
     }
     class JsonStorage {
         -string _filePath
+        +string BackupPath
         +Load() AppData
         +Save(AppData data) void
     }
@@ -239,6 +262,7 @@ classDiagram
 | 날짜 형식 | `"yyyy-MM-dd"` | 국제 표준(ISO 8601) 형식 |
 | 한글 | 이스케이프 없이 그대로 저장 | 파일을 열어 내용을 바로 확인할 수 있도록 (NF-03) |
 | 저장 시점 | 데이터를 바꾸는 작업이 끝난 직후 | 프로그램이 비정상 종료되어도 데이터 손실을 줄이기 위해 (NF-01) |
+| 손상된 파일 | `data.json.bak`으로 백업하고 빈 데이터로 시작 | 기존 기록을 덮어써서 잃지 않도록. 백업 파일도 `.gitignore`에 등록 |
 
 ### 4.2 예시
 
@@ -324,9 +348,9 @@ classDiagram
 [날짜별 출석 조회]
 날짜 입력 (yyyy-MM-dd, 엔터 = 오늘): 2026-12-08
 2026-12-08 출석 현황
-번호  이름     상태
-1     김민준   출석
-2     이서연   지각
+번호  이름      상태
+1     김민준    출석
+2     이서연    지각
 ```
 
 ```
@@ -335,23 +359,35 @@ classDiagram
 2026-12-05의 출석 기록이 없습니다.
 ```
 
+#### 학생별 출석 조회 (F-07)
+
+```
+[학생별 출석 조회]
+1번 김민준
+2번 이서연
+학생 번호 (취소: Enter): 1
+1번 김민준 출석 기록
+2026-12-08  출석
+2026-12-09  지각
+```
+
 #### 출석 통계 (F-08)
 
 ```
 [출석 통계]
-번호  이름     출석  지각  결석  조퇴   출석률
-1     김민준     9     1     0     0   100.0%
-2     이서연     7     0     3     0    70.0%
-3     박지호     0     0     0     0   기록 없음
+번호  이름      출석  지각  결석  조퇴  출석률
+1     김민준    9     1     0     0     100.0%
+2     이서연    7     0     3     0     70.0%
+3     박지호    0     0     0     0     기록 없음
 ```
 
 ### 5.3 주요 기능 흐름
 
 #### 학생 삭제 (F-04, R-06)
 
-1. 학생 번호를 입력받는다. 숫자가 아니면 다시 입력받는다. (Program)
-2. `StudentService.Remove(id)`를 호출한다. `false`면 "없는 번호입니다."를 출력하고 끝낸다.
-3. `AttendanceService.RemoveByStudent(id)`로 해당 학생의 출석 기록도 삭제한다. (R-06)
+1. 학생 목록을 보여주고 학생 번호를 입력받는다. 숫자가 아니면 다시 입력받고, Enter만 누르면 취소한다. (Program)
+2. `StudentService.FindById(id)`로 학생을 찾는다. 없으면 "없는 번호입니다."를 출력하고 끝낸다. (완료 메시지에 이름을 쓰기 위해 먼저 찾는다)
+3. `StudentService.Remove(id)`로 학생을 삭제하고, `AttendanceService.RemoveByStudent(id)`로 해당 학생의 출석 기록도 삭제한다. (R-06)
 4. `JsonStorage.Save()`로 저장한다.
 5. 완료 메시지를 출력한다.
 
@@ -362,7 +398,7 @@ classDiagram
 3. `AttendanceService.CanCheckDate(date)`가 `false`면 "미래 날짜는 출석 체크할 수 없습니다."를 출력하고 날짜를 다시 입력받는다. (R-05)
 4. 학생 목록을 번호순으로 돌면서 출석 상태 번호(1~4)를 입력받는다. 범위를 벗어나면 다시 입력받는다. (Program)
 5. 학생마다 `AttendanceService.Check(studentId, date, status)`를 호출한다. 같은 날짜의 기록이 있으면 수정된다. (R-03)
-6. 모든 학생의 입력이 끝나면 `JsonStorage.Save()`로 저장한다.
+6. 모든 학생의 입력이 끝나면 `JsonStorage.Save()`로 저장한다. 도중에 입력이 끝나 버려도, 그때까지 입력한 학생의 기록은 저장한다.
 7. 완료 메시지를 출력한다.
 
 ## 6. 요구사항 반영 확인
@@ -388,5 +424,5 @@ classDiagram
 | R-08 | `StudentService.Rename()`은 이름만 바꾸고 번호는 유지. 출석 기록은 `StudentId`로 연결되어 있어 그대로 유지됨 |
 | R-09 | `AttendanceStatus` enum의 네 가지 값 |
 | NF-01 | `JsonStorage`, 데이터를 바꾸는 작업 직후 저장 (4.1) |
-| NF-02 | Program.cs의 입력 형식 검사와 재입력 (1.3, 2.5), `JsonStorage.Load()`의 깨진 파일 처리 |
+| NF-02 | Program.cs의 입력 도우미 함수(`ReadNumber`, `ReadDate`, `ReadStatus`)의 형식 검사와 재입력 (2.5), `JsonStorage.Load()`의 깨진 파일 백업 처리 (2.4) |
 | NF-03 | JSON에 한글을 그대로 저장 (4.1), 콘솔 출력 인코딩 UTF-8 설정 (2.5) |
