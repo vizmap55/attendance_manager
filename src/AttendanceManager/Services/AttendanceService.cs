@@ -45,6 +45,24 @@ public class AttendanceService
         return true;
     }
 
+    // 해당 날짜의 출석 기록을 학생 번호순으로 돌려준다 (F-06)
+    public List<AttendanceRecord> GetByDate(DateOnly date)
+    {
+        return _records
+            .Where(r => r.Date == date)
+            .OrderBy(r => r.StudentId)
+            .ToList();
+    }
+
+    // 해당 학생의 출석 기록을 날짜순으로 돌려준다 (F-07)
+    public List<AttendanceRecord> GetByStudent(int studentId)
+    {
+        return _records
+            .Where(r => r.StudentId == studentId)
+            .OrderBy(r => r.Date)
+            .ToList();
+    }
+
     // 해당 학생의 출석 기록을 모두 삭제한다 (R-06)
     public void RemoveByStudent(int studentId)
     {

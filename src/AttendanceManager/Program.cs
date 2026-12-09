@@ -229,12 +229,75 @@ void CheckAttendance()
 
 void ShowAttendanceByDate()
 {
-    Console.WriteLine("[날짜별 출석 조회] 준비 중입니다.");
+    Console.WriteLine("[날짜별 출석 조회]");
+
+    DateOnly? date = ReadDate("날짜 입력 (yyyy-MM-dd, 엔터 = 오늘): ");
+    if (date == null)
+    {
+        Console.WriteLine("취소했습니다.");
+        return;
+    }
+
+    List<AttendanceRecord> dayRecords = attendanceService.GetByDate(date.Value);
+
+    if (dayRecords.Count == 0)
+    {
+        Console.WriteLine($"{date.Value:yyyy-MM-dd}의 출석 기록이 없습니다.");
+        return;
+    }
+
+    Console.WriteLine($"{date.Value:yyyy-MM-dd} 출석 현황");
+    Console.WriteLine(PadDisplay("번호", 6) + PadDisplay("이름", 10) + "상태");
+
+    foreach (AttendanceRecord record in dayRecords)
+    {
+        string name = studentService.FindById(record.StudentId)?.Name ?? "(알 수 없음)";
+        Console.WriteLine(PadDisplay($"{record.StudentId}", 6) + PadDisplay(name, 10) + ToKorean(record.Status));
+    }
 }
 
 void ShowAttendanceByStudent()
 {
-    Console.WriteLine("[학생별 출석 조회] 준비 중입니다.");
+    Console.WriteLine("[학생별 출석 조회]");
+
+    List<Student> allStudents = studentService.GetAll();
+
+    if (allStudents.Count == 0)
+    {
+        Console.WriteLine("등록된 학생이 없습니다.");
+        return;
+    }
+
+    PrintStudents(allStudents);
+
+    int? id = ReadNumber("학생 번호 (취소: Enter): ");
+    if (id == null)
+    {
+        Console.WriteLine("취소했습니다.");
+        return;
+    }
+
+    Student? student = studentService.FindById(id.Value);
+    if (student == null)
+    {
+        Console.WriteLine("없는 번호입니다.");
+        return;
+    }
+
+    List<AttendanceRecord> studentRecords = attendanceService.GetByStudent(student.Id);
+
+    Console.WriteLine($"{student.Id}번 {student.Name} 출석 기록");
+
+    if (studentRecords.Count == 0)
+    {
+        Console.WriteLine("출석 기록이 없습니다.");
+        return;
+    }
+
+    foreach (AttendanceRecord record in studentRecords)
+    {
+        Console.WriteLine($"{record.Date:yyyy-MM-dd}  {ToKorean(record.Status)}");
+    }
 }
 
 void ShowStatistics()
@@ -251,6 +314,33 @@ void PrintStudents(List<Student> list)
     {
         Console.WriteLine($"{student.Id}번 {student.Name}");
     }
+}
+
+// 출석 상태를 화면에 보여줄 한글로 바꾼다 (설계 2.5)
+string ToKorean(AttendanceStatus status)
+{
+    return status switch
+    {
+        AttendanceStatus.Present => "출석",
+        AttendanceStatus.Late => "지각",
+        AttendanceStatus.Absent => "결석",
+        AttendanceStatus.EarlyLeave => "조퇴",
+        _ => "알 수 없음"
+    };
+}
+
+// 표의 칸을 맞추기 위해 글자 뒤에 공백을 채운다.
+// 콘솔에서 한글은 영어·숫자보다 2배 넓게 보이므로 한글 한 글자를 2칸으로 센다.
+string PadDisplay(string text, int width)
+{
+    int displayWidth = 0;
+    foreach (char c in text)
+    {
+        displayWidth += c >= 'ᄀ' ? 2 : 1;
+    }
+
+    int spaces = Math.Max(width - displayWidth, 1);
+    return text + new string(' ', spaces);
 }
 
 // 숫자를 입력받는다. 숫자가 아니면 다시 묻고, Enter만 누르면 취소(null)한다 (NF-02)
