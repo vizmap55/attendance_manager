@@ -8,6 +8,17 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 // 저장 위치는 기본값(사용자 데이터 폴더)을 쓰고, 실행할 때 경로를 주면 그 파일을 쓴다
 //   예: dotnet run --project src/AttendanceManager -- test-data.json
 string dataFilePath = args.Length > 0 ? args[0] : JsonStorage.DefaultFilePath;
+
+// 같은 파일을 쓰는 프로그램(WinForms 버전 포함)이 이미 켜져 있으면 실행하지 않는다.
+// 둘 다 켜져 있으면 나중에 저장한 쪽이 다른 쪽의 변경 내용을 덮어쓰기 때문이다.
+using DataFileLock? fileLock = DataFileLock.TryAcquire(dataFilePath);
+if (fileLock == null)
+{
+    Console.WriteLine("출석 관리 프로그램이 이미 실행 중입니다. (콘솔 버전과 창 버전은 같은 파일을 쓰므로 동시에 실행할 수 없습니다)");
+    Console.WriteLine("실행 중인 프로그램을 닫은 뒤 다시 실행해 주세요.");
+    return;
+}
+
 var storage = new JsonStorage(dataFilePath);
 AppData data = storage.Load();
 Console.WriteLine($"데이터 파일: {Path.GetFullPath(storage.FilePath)}");

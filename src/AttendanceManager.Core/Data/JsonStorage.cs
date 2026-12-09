@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
+using AttendanceManager.Models;
 
 namespace AttendanceManager.Data;
 
@@ -58,6 +59,15 @@ public class JsonStorage
             // 파일에 "Students": null 처럼 적혀 있어도 프로그램이 멈추지 않게 한다
             data.Students ??= new();
             data.Records ??= new();
+
+            // 손으로 고친 파일에 빈 항목(null)이나 빈 이름이 섞여 있어도 멈추지 않게 정리한다
+            data.Students.RemoveAll(s => s == null);
+            data.Records.RemoveAll(r => r == null);
+            foreach (Student student in data.Students)
+            {
+                student.Name ??= "";
+            }
+
             return data;
         }
         catch (JsonException)

@@ -28,6 +28,7 @@ partial class MainForm
     /// </summary>
     private void InitializeComponent()
     {
+        DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
         tabMain = new TabControl();
         tabStudents = new TabPage();
         lblStudentHelp = new Label();
@@ -500,7 +501,10 @@ partial class MainForm
         //
         // colStatsRate
         //
-        colStatsRate.HeaderText = "출석률";
+        dataGridViewCellStyle1.Format = "F1";
+        dataGridViewCellStyle1.NullValue = "기록 없음";
+        colStatsRate.DefaultCellStyle = dataGridViewCellStyle1;
+        colStatsRate.HeaderText = "출석률(%)";
         colStatsRate.Name = "colStatsRate";
         colStatsRate.ReadOnly = true;
         colStatsRate.Width = 110;

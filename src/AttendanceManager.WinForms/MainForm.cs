@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using AttendanceManager.Data;
 using AttendanceManager.Models;
 using AttendanceManager.Services;
@@ -209,6 +210,8 @@ public partial class MainForm : Form
             dgvStudents.Rows.Add(student.Id, student.Name);
         }
 
+        KeepSortOrder(dgvStudents);
+
         // 새로 그린 뒤에는 아무도 선택되지 않은 상태로 시작한다
         dgvStudents.CurrentCell = null;
         dgvStudents.ClearSelection();
@@ -251,6 +254,8 @@ public partial class MainForm : Form
 
             dgvCheck.Rows.Add(student.Id, student.Name, statusText);
         }
+
+        KeepSortOrder(dgvCheck);
     }
 
     private void btnAllPresent_Click(object? sender, EventArgs e)
@@ -335,6 +340,8 @@ public partial class MainForm : Form
             string name = _studentService.FindById(record.StudentId)?.Name ?? "(알 수 없음)";
             dgvByDate.Rows.Add(record.StudentId, name, ToKorean(record.Status));
         }
+
+        KeepSortOrder(dgvByDate);
     }
 
     // 학생 선택 상자를 다시 채운다. 고르고 있던 학생이 남아 있으면 그대로 둔다
@@ -379,6 +386,8 @@ public partial class MainForm : Form
         {
             dgvByStudent.Rows.Add(record.Date.ToString("yyyy-MM-dd"), ToKorean(record.Status));
         }
+
+        KeepSortOrder(dgvByStudent);
     }
 
     // ===== 출석 통계 탭 (F-08) =====
@@ -391,18 +400,15 @@ public partial class MainForm : Form
         {
             AttendanceSummary summary = _attendanceService.GetSummary(student.Id);
 
-            // R-07: 기록이 없으면 0%가 아니라 "기록 없음"
-            string rateText = "기록 없음";
-            if (summary.Rate != null)
-            {
-                rateText = $"{summary.Rate.Value:F1}%";
-            }
-
-            dgvStats.Rows.Add(
+            // 출석률은 글자("66.7%")가 아니라 숫자로 넣는다. 그래야 머리글을 눌러 정렬할 때 숫자 순서로 정렬된다.
+            // 표시 모양은 Designer에서 정한다: 소수 첫째 자리(F1), 값이 없으면(null) "기록 없음" (R-07)
+            int rowIndex = dgvStats.Rows.Add(
                 student.Id, student.Name,
-                summary.PresentCount, summary.LateCount, summary.AbsentCount, summary.EarlyLeaveCount,
-                rateText);
+                summary.PresentCount, summary.LateCount, summary.AbsentCount, summary.EarlyLeaveCount);
+            dgvStats.Rows[rowIndex].Cells[colStatsRate.Index].Value = summary.Rate;
         }
+
+        KeepSortOrder(dgvStats);
     }
 
     // ===== 저장 / 도우미 =====
@@ -426,6 +432,21 @@ public partial class MainForm : Form
     private void ShowMessage(string message)
     {
         lblMessage.Text = message;
+    }
+
+    // 사용자가 머리글을 눌러 정렬해 두었다면, 표를 다시 채운 뒤에도 같은 기준으로 다시 정렬한다.
+    // (그러지 않으면 머리글에는 "이름순" 표시가 남아 있는데 실제 줄은 번호순이 된다)
+    private static void KeepSortOrder(DataGridView grid)
+    {
+        if (grid.SortedColumn == null)
+        {
+            return;
+        }
+
+        ListSortDirection direction = grid.SortOrder == SortOrder.Descending
+            ? ListSortDirection.Descending
+            : ListSortDirection.Ascending;
+        grid.Sort(grid.SortedColumn, direction);
     }
 
     // 출석 상태 → 화면에 보여 줄 한글
