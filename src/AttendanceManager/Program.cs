@@ -302,7 +302,38 @@ void ShowAttendanceByStudent()
 
 void ShowStatistics()
 {
-    Console.WriteLine("[출석 통계] 준비 중입니다.");
+    Console.WriteLine("[출석 통계]");
+
+    List<Student> allStudents = studentService.GetAll();
+
+    if (allStudents.Count == 0)
+    {
+        Console.WriteLine("등록된 학생이 없습니다.");
+        return;
+    }
+
+    Console.WriteLine(
+        PadDisplay("번호", 6) + PadDisplay("이름", 10) +
+        PadDisplay("출석", 6) + PadDisplay("지각", 6) + PadDisplay("결석", 6) + PadDisplay("조퇴", 6) +
+        "출석률");
+
+    foreach (Student student in allStudents)
+    {
+        AttendanceSummary summary = attendanceService.GetSummary(student.Id);
+
+        // R-07: 기록이 없으면 0%가 아니라 "기록 없음"
+        string rateText = "기록 없음";
+        if (summary.Rate != null)
+        {
+            rateText = $"{summary.Rate.Value:F1}%";
+        }
+
+        Console.WriteLine(
+            PadDisplay($"{student.Id}", 6) + PadDisplay(student.Name, 10) +
+            PadDisplay($"{summary.PresentCount}", 6) + PadDisplay($"{summary.LateCount}", 6) +
+            PadDisplay($"{summary.AbsentCount}", 6) + PadDisplay($"{summary.EarlyLeaveCount}", 6) +
+            rateText);
+    }
 }
 
 // ===== 입력/출력 도우미 =====

@@ -63,6 +63,31 @@ public class AttendanceService
             .ToList();
     }
 
+    // 해당 학생의 출석 통계를 계산한다 (F-08)
+    // 저장된 기록만 센다. 체크하지 않은 날은 결석으로 치지 않는다 (R-04)
+    public AttendanceSummary GetSummary(int studentId)
+    {
+        List<AttendanceRecord> studentRecords = GetByStudent(studentId);
+
+        var summary = new AttendanceSummary
+        {
+            PresentCount = studentRecords.Count(r => r.Status == AttendanceStatus.Present),
+            LateCount = studentRecords.Count(r => r.Status == AttendanceStatus.Late),
+            AbsentCount = studentRecords.Count(r => r.Status == AttendanceStatus.Absent),
+            EarlyLeaveCount = studentRecords.Count(r => r.Status == AttendanceStatus.EarlyLeave),
+            TotalCount = studentRecords.Count
+        };
+
+        // R-07: 출석률 = (출석 + 지각 + 조퇴) ÷ 기록 수 × 100. 기록이 없으면 null(기록 없음)
+        if (summary.TotalCount > 0)
+        {
+            int attended = summary.PresentCount + summary.LateCount + summary.EarlyLeaveCount;
+            summary.Rate = (double)attended / summary.TotalCount * 100;
+        }
+
+        return summary;
+    }
+
     // 해당 학생의 출석 기록을 모두 삭제한다 (R-06)
     public void RemoveByStudent(int studentId)
     {
